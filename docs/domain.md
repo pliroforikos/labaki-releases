@@ -208,7 +208,7 @@ foreach ($t in "a1","a2","b1","b2","g1","g2") {
 
 **Εγκατάσταση του προτύπου**
 
-1. Σε οποιοδήποτε PC: `LabakiSetup.exe` → **«Αρχεία για GPO…»** → αποθήκευση. Βγαίνουν τα `Labaki.admx`, `el-GR\Labaki.adml`, `en-US\Labaki.adml`.
+1. Στο PC ΥΠΕΠ: `LabakiSetup.exe` → στη σελίδα «Τέλος», μετά την εγκατάσταση ή την ενημέρωση, **«Αρχεία για GPO…»** → αποθήκευση. Βγαίνουν τα `Labaki.admx`, `el-GR\Labaki.adml`, `en-US\Labaki.adml`.
 2. Αντιγράψτε τα στο **Central Store** του domain:
    - `Labaki.admx` → `\\school.lan\SYSVOL\school.lan\Policies\PolicyDefinitions\`
    - `el-GR\Labaki.adml` → `…\PolicyDefinitions\el-GR\`
