@@ -159,6 +159,27 @@ Domain Admin χρειάζεται μόνο:
 
 Συμβαίνει συχνά μετά από **αλλαγή κάρτας δικτύου ή μητρικής**: οι στατικές ρυθμίσεις DNS μένουν στην παλιά κάρτα.
 
+### Η κονσόλα λέει «Η ομάδα «Labaki-Teachers» δεν βρέθηκε στον τομέα», ενώ η ομάδα υπάρχει
+Το PC της κονσόλας δεν βρίσκει τον domain controller, σχεδόν πάντα λόγω **DNS**. Η ομάδα είναι εντάξει. Τα Windows απλώς δεν έχουν ποιον να ρωτήσουν.
+
+1. Στο PC: `ipconfig /all`. Είναι ο domain controller στο «DNS Servers»;
+2. Έλεγχος, με το δικό σας domain: `nltest /dsgetdc:school.lan` πρέπει να βρίσκει τον domain controller.
+
+**Αν ο domain controller λείπει από τον DNS κατά λάθος**, βάλτε τον πρώτο στις ρυθμίσεις της κάρτας (ή στο DHCP).
+
+**Αν λείπει επίτηδες**, π.χ. για να μην περνά το internet των καθηγητών από τον DNS του server ή από φίλτρο όπως το Pi-hole, στείλτε **μόνο** τα ονόματα του domain στον domain controller. Σε PowerShell **ως διαχειριστής**, μία φορά σε κάθε PC, με το δικό σας domain και τη διεύθυνση του domain controller:
+
+```powershell
+Add-DnsClientNrptRule -Namespace ".school.lan", "school.lan" -NameServers 192.168.1.10
+Clear-DnsClientCache
+nltest /sc_verify:school.lan
+```
+
+- Το `nltest` πρέπει να πει `Success`. Μετά άνοιξε ξανά την κονσόλα· αν χρειαστεί, αποσύνδεση και σύνδεση στα Windows.
+- Ο κανόνας μένει μετά από επανεκκίνηση. Τον βλέπετε με `Get-DnsClientNrptRule` και τον αφαιρείτε με `Get-DnsClientNrptRule | Remove-DnsClientNrptRule -Force`.
+- Για πολλά PC μαζί: GPO → Computer Configuration → Policies → Windows Settings → **Name Resolution Policy**, κανόνας για το suffix του domain με DNS server τον domain controller.
+- Στους **σταθμούς** των μαθητών μην το κάνετε, αν φιλτράρετε το internet τους μέσω του DNS του server: εκεί ο domain controller πρέπει να μείνει ο DNS.
+
 ### Ένας σταθμός γράφει «δεν δέχεται»
 Ο σταθμός βρίσκει το domain, αλλά η σύνδεση Kerberos αποτυγχάνει. Η συνηθισμένη αιτία είναι η **ώρα**: αν απέχει πάνω από 5 λεπτά από τον domain controller, τα Windows αρνούνται τη σύνδεση.
 
